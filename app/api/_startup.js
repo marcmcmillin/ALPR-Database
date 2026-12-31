@@ -1,5 +1,4 @@
 import { initializeAuth } from "@/lib/auth";
-import { ensureBackupScheduler } from "@/lib/backupService";
 
 let initialized = false;
 let initializationPromise = null;
@@ -17,7 +16,6 @@ export async function ensureInitialized() {
   initializationPromise = (async () => {
     try {
       await initializeAuth();
-      ensureBackupScheduler();
       initialized = true;
     } catch (error) {
       console.error("Failed to initialize auth system:", error);
