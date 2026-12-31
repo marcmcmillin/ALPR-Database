@@ -16,6 +16,7 @@ import {
   Share,
   Cpu,
   Server,
+  HardDrive,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,7 @@ import {
 } from "@/components/ui/select";
 import ToggleSwitch from "@/components/ui/toggle-switch";
 import { SecuritySettings } from "./SecuritySettings";
+import BackupButton from "@/components/BackupButton";
 
 const navigationSections = [
   {
@@ -65,6 +67,7 @@ const navigationSections = [
       { title: "Database", id: "database", icon: Database },
       { title: "Security", id: "security", icon: Lock },
       { title: "Sharing & Privacy", id: "privacy", icon: Share },
+      { title: "Backups", id: "backups", icon: HardDrive },
     ],
   },
   {
@@ -667,6 +670,21 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
     </div>
   );
 
+  const renderBackupsSection = () => (
+    <div key="backups-section" className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-semibold text-foreground mb-2">
+          Backups
+        </h2>
+        <p className="text-muted-foreground">
+          Export a full backup (database + plate images) as a downloadable
+          archive.
+        </p>
+      </div>
+      <BackupButton />
+    </div>
+  );
+
   const renderHomeAssistantSection = () => (
     <div key="homeassistant-section" className="space-y-6">
       <div>
@@ -882,6 +900,8 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
         return renderGotifySection();
       case "ntfy":
         return renderNtfySection();
+      case "backups":
+        return renderBackupsSection();
       case "homeassistant":
         return renderHomeAssistantSection();
       case "security":
