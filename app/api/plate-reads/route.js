@@ -14,6 +14,7 @@ import { getConfig } from "@/lib/settings";
 import { revalidatePlatesPage } from "@/app/actions";
 import { revalidatePath } from "next/cache";
 import fileStorage from "@/lib/fileStorage";
+import { signImagePath } from "@/lib/imageLinks";
 
 // Revised to use a blacklist of all other possible AI labels if using the memo
 const EXCLUDED_LABELS = [
@@ -256,8 +257,39 @@ export async function POST(req) {
     const ignoredPlates = [];
 
     const notificationConfig = await getConfig();
+    const requestOrigin = new URL(req.url).origin;
 
     for (const plateData of plates) {
+      const isIgnored = await isPlateIgnored(plateData.plate_number);
+
+      let imagePaths = { imagePath: null, thumbnailPath: null };
+      if (data.Image && !isIgnored) {
+        try {
+          imagePaths = await fileStorage.saveImage(
+            data.Image,
+            plateData.plate_number
+          );
+        } catch (error) {
+          console.error(
+            `Error saving image for plate ${plateData.plate_number}:`,
+            error
+          );
+        }
+      }
+
+      let signedThumbnailUrl = null;
+      if (imagePaths.thumbnailPath) {
+        try {
+          const { url } = await signImagePath(imagePaths.thumbnailPath);
+          signedThumbnailUrl = `${requestOrigin}/images/${url}`;
+        } catch (error) {
+          console.error(
+            `Error signing image link for plate ${plateData.plate_number}:`,
+            error
+          );
+        }
+      }
+
       // Check notifications
       const shouldNotify = await checkPlateForNotification(
         plateData.plate_number,
@@ -268,9 +300,19 @@ export async function POST(req) {
           notificationConfig.notifications?.pushover?.enabled &&
             sendPushoverNotification(plateData.plate_number, null, data.Image),
           notificationConfig.notifications?.gotify?.enabled &&
-            sendGotifyNotification(plateData.plate_number, null, data.Image),
+            sendGotifyNotification(
+              plateData.plate_number,
+              null,
+              data.Image,
+              signedThumbnailUrl
+            ),
           notificationConfig.notifications?.ntfy?.enabled &&
-            sendNtfyNotification(plateData.plate_number, null, data.Image),
+            sendNtfyNotification(
+              plateData.plate_number,
+              null,
+              data.Image,
+              signedThumbnailUrl
+            ),
         ].filter(Boolean);
 
         await Promise.allSettled(notificationSenders);
@@ -301,25 +343,9 @@ export async function POST(req) {
         }
       }
 
-      const isIgnored = await isPlateIgnored(plateData.plate_number);
       if (isIgnored) {
         ignoredPlates.push(plateData.plate_number);
         continue;
-      }
-
-      let imagePaths = { imagePath: null, thumbnailPath: null };
-      if (data.Image) {
-        try {
-          imagePaths = await fileStorage.saveImage(
-            data.Image,
-            plateData.plate_number
-          );
-        } catch (error) {
-          console.error(
-            `Error saving image for plate ${plateData.plate_number}:`,
-            error
-          );
-        }
       }
 
       let biPath = null;
