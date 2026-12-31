@@ -142,3 +142,22 @@ CREATE TABLE IF NOT EXISTS mqttnotifications (
 );
 
 
+-- Fix upstream issue #78 "Cannot create tags": tags.id has no default/sequence,
+-- so inserts that don't explicitly supply an id fail with
+-- `null value in column "id"`.
+CREATE SEQUENCE IF NOT EXISTS tags_id_seq OWNED BY tags.id;
+SELECT setval('tags_id_seq', COALESCE((SELECT MAX(id) FROM tags), 0) + 1, false);
+ALTER TABLE tags ALTER COLUMN id SET DEFAULT nextval('tags_id_seq');
+
+-- Fix upstream issue #78 part 2: plate_tags has no unique constraint matching
+-- the app's `INSERT ... ON CONFLICT (plate_number, tag_id) DO NOTHING` query,
+-- so that insert fails with "no unique or exclusion constraint matching the
+-- ON CONFLICT specification".
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conname = 'plate_tags_unique'
+    ) THEN
+        ALTER TABLE plate_tags ADD CONSTRAINT plate_tags_unique UNIQUE (plate_number, tag_id);
+    END IF;
+END $$;
