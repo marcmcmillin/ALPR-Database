@@ -38,6 +38,7 @@ RUN apt-get update && apt-get install -y \
     libjpeg62-turbo \
     libgif7 \
     librsvg2-2 \
+    postgresql-client \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /app/.next ./.next

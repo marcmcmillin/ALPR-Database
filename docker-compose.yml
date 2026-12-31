@@ -15,6 +15,7 @@ services:
       - app-auth:/app/auth
       - app-config:/app/config
       - app-plate_images:/app/storage
+      - app-backups:/app/backups
     logging:
       driver: "json-file"
       options:
@@ -70,3 +71,9 @@ volumes:
       type: none
       o: bind
       device: ./storage
+  app-backups:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./backups
