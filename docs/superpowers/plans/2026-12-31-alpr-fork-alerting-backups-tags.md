@@ -107,7 +107,7 @@ git commit -m "fix: add tags.id sequence and plate_tags unique constraint (#78)"
 - Modify: `lib/settings.js`
 - Modify: `lib/notifications.js`
 - Modify: `package.json` (add `test` script)
-- Create: `lib/notifications.test.js`
+- Create: `lib/notifications.test.mjs`
 
 **Interfaces:**
 - Consumes: `getConfig()` from `lib/settings.js`, extended with `config.notifications.gotify = { enabled, server_url, app_token, priority }` and `config.notifications.ntfy = { enabled, server_url, topic, auth_token }`.
@@ -118,12 +118,12 @@ git commit -m "fix: add tags.id sequence and plate_tags unique constraint (#78)"
 In the `"scripts"` block, add:
 
 ```json
-    "test": "node --test"
+    "test": "node --test lib/*.test.mjs"
 ```
 
 - [ ] **Step 2: Write the failing tests**
 
-Create `lib/notifications.test.js`:
+Create `lib/notifications.test.mjs`:
 
 ```js
 import test from "node:test";
@@ -162,7 +162,7 @@ test("buildNtfyRequest adds a Bearer Authorization header when auth_token is set
 - [ ] **Step 3: Run the tests and confirm they fail**
 
 ```bash
-node --test lib/notifications.test.js
+node --test lib/notifications.test.mjs
 ```
 
 Expected: FAIL — `buildGotifyPayload`/`buildNtfyRequest` are not exported yet (import error / undefined is not a function).
@@ -488,7 +488,7 @@ export async function sendNtfyNotification(
 - [ ] **Step 6: Run the tests and confirm they pass**
 
 ```bash
-node --test lib/notifications.test.js
+node --test lib/notifications.test.mjs
 ```
 
 Expected: PASS, 4 tests.
@@ -496,7 +496,7 @@ Expected: PASS, 4 tests.
 - [ ] **Step 7: Commit**
 
 ```bash
-git add lib/settings.js lib/notifications.js lib/notifications.test.js package.json
+git add lib/settings.js lib/notifications.js lib/notifications.test.mjs package.json
 git commit -m "feat: add Gotify and ntfy notification senders"
 ```
 
@@ -953,7 +953,7 @@ git commit -m "feat: fan out plate-read notifications to all enabled channels"
 
 **Files:**
 - Create: `lib/backupService.js`
-- Create: `lib/backupService.test.js`
+- Create: `lib/backupService.test.mjs`
 - Create: `app/api/backup/route.js`
 - Modify: `Dockerfile` (add `postgresql-client` to the final stage)
 - Modify: `docker-compose.yml` (add a `backups` bind-mounted volume to the `app` service)
@@ -1027,7 +1027,7 @@ And in the top-level `volumes:` section, after the `app-plate_images` entry, add
 
 - [ ] **Step 3: Write the failing tests**
 
-Create `lib/backupService.test.js`:
+Create `lib/backupService.test.mjs`:
 
 ```js
 import test from "node:test";
@@ -1062,7 +1062,7 @@ test("selectBackupsToDelete keeps the newest N and drops the rest", () => {
 - [ ] **Step 4: Run the tests and confirm they fail**
 
 ```bash
-node --test lib/backupService.test.js
+node --test lib/backupService.test.mjs
 ```
 
 Expected: FAIL — `lib/backupService.js` doesn't exist yet.
@@ -1149,7 +1149,7 @@ export async function pruneOldBackups(retentionCount = 7) {
 - [ ] **Step 6: Run the tests and confirm they pass**
 
 ```bash
-node --test lib/backupService.test.js
+node --test lib/backupService.test.mjs
 ```
 
 Expected: PASS, 4 tests.
@@ -1220,7 +1220,7 @@ docker compose down
 - [ ] **Step 9: Commit**
 
 ```bash
-git add lib/backupService.js lib/backupService.test.js app/api/backup/route.js Dockerfile docker-compose.yml
+git add lib/backupService.js lib/backupService.test.mjs app/api/backup/route.js Dockerfile docker-compose.yml
 git commit -m "feat: add backup export (pg_dump + storage archive)"
 ```
 
