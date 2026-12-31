@@ -2,7 +2,11 @@ FROM node:20-bullseye AS builder
 WORKDIR /app
 COPY package.json next.config.js ./
 
-RUN apt-get update && apt-get install -y \
+# bullseye is past its 5-year LTS window; deb.debian.org/security.debian.org have
+# pruned old package versions their own index still lists, so pull from the
+# permanent EOL archive instead.
+RUN sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list \
+    && apt-get update && apt-get install -y \
     build-essential \
     libcairo2-dev \
     libpango1.0-dev \
@@ -31,7 +35,9 @@ RUN yarn build
 FROM node:20-bullseye
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y \
+# See the builder stage's note: bullseye is past LTS, pull from the archive mirror.
+RUN sed -i 's|deb.debian.org|archive.debian.org|g' /etc/apt/sources.list \
+    && apt-get update && apt-get install -y \
     libcairo2 \
     libpango-1.0-0 \
     libpangocairo-1.0-0 \
