@@ -255,13 +255,15 @@ export async function POST(req) {
     const duplicatePlates = [];
     const ignoredPlates = [];
 
+    const notificationConfig = await getConfig();
+
     for (const plateData of plates) {
       // Check notifications
       const shouldNotify = await checkPlateForNotification(
-        plateData.plate_number
+        plateData.plate_number,
+        notificationConfig.notifications?.alertTagName
       );
       if (shouldNotify) {
-        const notificationConfig = await getConfig();
         const notificationSenders = [
           notificationConfig.notifications?.pushover?.enabled &&
             sendPushoverNotification(plateData.plate_number, null, data.Image),
