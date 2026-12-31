@@ -1,8 +1,10 @@
 services:
   app:
-    image: algertc/alpr-dashboard:latest
+    image: alpr-dashboard-fork:local
     build: .
     restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
     ports:
       - "3000:3000" # Change the first port to the port you want to expose
     environment:
