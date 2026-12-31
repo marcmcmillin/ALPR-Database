@@ -879,19 +879,20 @@ export async function updateSettings(formData) {
         currentConfig.notifications?.gotify?.server_url;
       const gotifyServerUrlChanged =
         gotifyServerUrl !== currentConfig.notifications?.gotify?.server_url;
+      const submittedGotifyToken = formData.get("gotifyAppToken");
+      const keepGotifyToken =
+        submittedGotifyToken === null || submittedGotifyToken === "••••••••";
       newConfig.notifications = {
         ...currentConfig.notifications,
         gotify: {
           ...currentConfig.notifications?.gotify,
           enabled: formData.get("gotifyEnabled") === "true",
           server_url: gotifyServerUrl,
-          app_token:
-            formData.get("gotifyAppToken") === "••••••••"
-              ? gotifyServerUrlChanged
-                ? ""
-                : currentConfig.notifications?.gotify?.app_token
-              : formData.get("gotifyAppToken") ??
-                currentConfig.notifications?.gotify?.app_token,
+          app_token: keepGotifyToken
+            ? gotifyServerUrlChanged
+              ? ""
+              : currentConfig.notifications?.gotify?.app_token
+            : submittedGotifyToken,
           priority: formData.get("gotifyPriority")
             ? parseInt(formData.get("gotifyPriority"))
             : currentConfig.notifications?.gotify?.priority,
@@ -905,6 +906,9 @@ export async function updateSettings(formData) {
         currentConfig.notifications?.ntfy?.server_url;
       const ntfyServerUrlChanged =
         ntfyServerUrl !== currentConfig.notifications?.ntfy?.server_url;
+      const submittedNtfyToken = formData.get("ntfyAuthToken");
+      const keepNtfyToken =
+        submittedNtfyToken === null || submittedNtfyToken === "••••••••";
       newConfig.notifications = {
         ...currentConfig.notifications,
         ntfy: {
@@ -913,13 +917,11 @@ export async function updateSettings(formData) {
           server_url: ntfyServerUrl,
           topic:
             formData.get("ntfyTopic") ?? currentConfig.notifications?.ntfy?.topic,
-          auth_token:
-            formData.get("ntfyAuthToken") === "••••••••"
-              ? ntfyServerUrlChanged
-                ? ""
-                : currentConfig.notifications?.ntfy?.auth_token
-              : formData.get("ntfyAuthToken") ??
-                currentConfig.notifications?.ntfy?.auth_token,
+          auth_token: keepNtfyToken
+            ? ntfyServerUrlChanged
+              ? ""
+              : currentConfig.notifications?.ntfy?.auth_token
+            : submittedNtfyToken,
         },
       };
     }
