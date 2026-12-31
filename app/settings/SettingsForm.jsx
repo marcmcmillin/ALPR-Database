@@ -112,6 +112,7 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
         newFormData.append("retention", formData.get("retention"));
         newFormData.append("ignoreNonPlate", formData.get("ignoreNonPlate"));
         newFormData.append("timeFormat", Number(formData.get("timeFormat")));
+        newFormData.append("alertTagName", formData.get("alertTagName"));
         break;
       case "mqtt":
         newFormData.append("mqttBroker", formData.get("mqttBroker"));
@@ -324,6 +325,28 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
             name="timeFormat"
             defaultValue={initialSettings.general.timeFormat}
           />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="alertTagName" className="text-sm font-medium">
+            Alert Tag Name
+          </Label>
+          <Input
+            id="alertTagName"
+            name="alertTagName"
+            defaultValue={initialSettings.notifications?.alertTagName}
+            placeholder="alert"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck="false"
+            data-form-type="other"
+            {...{ "data-lpignore": "true" }}
+          />
+          <p className="text-sm text-muted-foreground">
+            Plates tagged with this name also trigger notifications on all
+            enabled channels below (Pushover, Gotify, ntfy), in addition to
+            the per-plate Notifications list.
+          </p>
         </div>
       </div>
     </div>
