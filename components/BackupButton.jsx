@@ -37,7 +37,7 @@ export default function BackupButton() {
 
   return (
     <div className="space-y-2">
-      <Button onClick={handleBackup} disabled={isRunning}>
+      <Button type="button" onClick={handleBackup} disabled={isRunning}>
         {isRunning ? "Creating backup..." : "Backup Now"}
       </Button>
       {error && <p className="text-sm text-destructive">{error}</p>}
