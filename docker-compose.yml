@@ -1,7 +1,10 @@
 services:
   app:
-    image: algertc/alpr-dashboard:latest
+    image: alpr-dashboard-fork:local
+    build: .
     restart: unless-stopped
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false"
     ports:
       - "3000:3000" # Change the first port to the port you want to expose
     environment:
@@ -15,6 +18,7 @@ services:
       - app-auth:/app/auth
       - app-config:/app/config
       - app-plate_images:/app/storage
+      - app-backups:/app/backups
     logging:
       driver: "json-file"
       options:
@@ -70,3 +74,9 @@ volumes:
       type: none
       o: bind
       device: ./storage
+  app-backups:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./backups

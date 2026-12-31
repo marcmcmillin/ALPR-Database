@@ -49,3 +49,7 @@ logs/app.log
 #storage
 
 storage/*
+
+#backups
+
+backups/*

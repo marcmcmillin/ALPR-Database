@@ -5,7 +5,7 @@ import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
-export function TestNotificationButton({ plateNumber }) {
+export function TestNotificationButton({ plateNumber, channel = "pushover", label }) {
   const [testStatus, setTestStatus] = useState(null);
 
   const handleTestNotification = async () => {
@@ -16,6 +16,7 @@ export function TestNotificationButton({ plateNumber }) {
       });
       const formData = new FormData();
       formData.append("plateNumber", plateNumber);
+      formData.append("channel", channel);
       formData.append("message", "This is a test notification");
 
       const response = await fetch("/api/notifications/test", {
@@ -41,19 +42,21 @@ export function TestNotificationButton({ plateNumber }) {
   };
 
   return (
-    <>
+    <div className={label ? "space-y-2" : undefined}>
       <Button
-        variant="ghost"
-        size="icon"
-        className="text-blue-500 hover:text-blue-700"
+        type="button"
+        variant={label ? "outline" : "ghost"}
+        size={label ? "default" : "icon"}
+        className={label ? undefined : "text-blue-500 hover:text-blue-700"}
         onClick={handleTestNotification}
         title="Send test notification"
       >
         <Bell className="h-4 w-4" />
+        {label}
       </Button>
       {testStatus && (
         <Alert
-          className={`absolute mt-2 ${
+          className={`${label ? "" : "absolute"} mt-2 ${
             testStatus.type === "error"
               ? "bg-red-50 text-red-900 border-red-200"
               : testStatus.type === "success"
@@ -64,6 +67,6 @@ export function TestNotificationButton({ plateNumber }) {
           <AlertDescription>{testStatus.message}</AlertDescription>
         </Alert>
       )}
-    </>
+    </div>
   );
 }

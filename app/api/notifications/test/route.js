@@ -1,10 +1,21 @@
-import { sendPushoverNotification } from "@/lib/notifications";
+import {
+  sendPushoverNotification,
+  sendGotifyNotification,
+  sendNtfyNotification,
+} from "@/lib/notifications";
 import { NextResponse } from "next/server";
+
+const SENDERS = {
+  pushover: sendPushoverNotification,
+  gotify: sendGotifyNotification,
+  ntfy: sendNtfyNotification,
+};
 
 export async function POST(request) {
   try {
     const formData = await request.formData();
     const plateNumber = formData.get("plateNumber");
+    const channel = formData.get("channel") || "pushover";
 
     if (!plateNumber) {
       return NextResponse.json(
@@ -13,19 +24,25 @@ export async function POST(request) {
       );
     }
 
-    // Create a test message that makes it clear this is a test
+    const sendNotification = SENDERS[channel];
+    if (!sendNotification) {
+      return NextResponse.json(
+        { success: false, error: `Unknown notification channel: ${channel}` },
+        { status: 400 }
+      );
+    }
+
     const testMessage = `🔔 TEST NOTIFICATION:\nPlate number ${plateNumber} detected\n\nThis is a test notification sent from the ALPR Database settings panel.`;
 
-    const result = await sendPushoverNotification(plateNumber, testMessage);
+    const result = await sendNotification(plateNumber, testMessage);
 
     if (result.success) {
       return NextResponse.json({
         success: true,
-        message: "Test notification sent successfully",
+        message: `Test notification sent successfully via ${channel}`,
         data: result.data,
       });
     } else {
-      // If there's a specific error from Pushover, pass it through
       return NextResponse.json(
         {
           success: false,

@@ -16,6 +16,7 @@ import {
   Share,
   Cpu,
   Server,
+  HardDrive,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +57,8 @@ import {
 } from "@/components/ui/select";
 import ToggleSwitch from "@/components/ui/toggle-switch";
 import { SecuritySettings } from "./SecuritySettings";
+import BackupButton from "@/components/BackupButton";
+import { TestNotificationButton } from "@/components/TestNotificationButton";
 
 const navigationSections = [
   {
@@ -65,12 +68,15 @@ const navigationSections = [
       { title: "Database", id: "database", icon: Database },
       { title: "Security", id: "security", icon: Lock },
       { title: "Sharing & Privacy", id: "privacy", icon: Share },
+      { title: "Backups", id: "backups", icon: HardDrive },
     ],
   },
   {
     title: "Integrations",
     items: [
       { title: "Push Notifications", id: "push", icon: Bell },
+      { title: "Gotify", id: "gotify", icon: Bell },
+      { title: "ntfy", id: "ntfy", icon: Bell },
       { title: "AI Training", id: "training", icon: Cpu },
       { title: "Blue Iris", id: "blueiris", icon: Server },
       { title: "HomeAssistant", id: "homeassistant", icon: Home },
@@ -133,6 +139,21 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
           formData.get("pushoverPriority")
         );
         newFormData.append("pushoverSound", formData.get("pushoverSound"));
+        break;
+      case "gotify":
+        newFormData.append(
+          "gotifyEnabled",
+          formData.get("gotifyEnabled") === "on"
+        );
+        newFormData.append("gotifyServerUrl", formData.get("gotifyServerUrl"));
+        newFormData.append("gotifyAppToken", formData.get("gotifyAppToken"));
+        newFormData.append("gotifyPriority", formData.get("gotifyPriority"));
+        break;
+      case "ntfy":
+        newFormData.append("ntfyEnabled", formData.get("ntfyEnabled") === "on");
+        newFormData.append("ntfyServerUrl", formData.get("ntfyServerUrl"));
+        newFormData.append("ntfyTopic", formData.get("ntfyTopic"));
+        newFormData.append("ntfyAuthToken", formData.get("ntfyAuthToken"));
         break;
       case "homeassistant":
         newFormData.append("haEnabled", formData.get("haEnabled") === "on");
@@ -494,7 +515,192 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
             />
           </div>
         </div>
+
+        <TestNotificationButton
+          plateNumber="TEST1234"
+          channel="pushover"
+          label="Send Test Notification"
+        />
       </div>
+    </div>
+  );
+
+  const renderGotifySection = () => (
+    <div key="gotify-section" className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-semibold text-foreground mb-2">
+          Gotify Configuration
+        </h2>
+        <p className="text-muted-foreground">
+          Configure Gotify push notifications for plate detection events.
+        </p>
+      </div>
+      <div className="space-y-6">
+        <div className="max-w-4xl px-4 border rounded-lg">
+          <div className="flex items-center justify-between py-4">
+            <div className="space-y-1">
+              <Label htmlFor="gotifyEnabled" className="text-sm font-medium">
+                Enable Gotify
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Receive notifications when plates are detected
+              </p>
+            </div>
+            <Switch
+              id="gotifyEnabled"
+              name="gotifyEnabled"
+              defaultChecked={initialSettings.notifications?.gotify?.enabled}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-4xl ml-2">
+          <div className="space-y-2">
+            <Label htmlFor="gotifyServerUrl" className="text-sm font-medium">
+              Server URL
+            </Label>
+            <Input
+              id="gotifyServerUrl"
+              name="gotifyServerUrl"
+              defaultValue={initialSettings.notifications?.gotify?.server_url}
+              placeholder="https://gotify.example.com"
+              autoComplete="off"
+              {...{ "data-lpignore": "true" }}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="gotifyAppToken" className="text-sm font-medium">
+              Application Token
+            </Label>
+            <Input
+              id="gotifyAppToken"
+              name="gotifyAppToken"
+              type="token"
+              defaultValue={initialSettings.notifications?.gotify?.app_token}
+              placeholder="Your Gotify application token"
+              autoComplete="off"
+              {...{ "data-lpignore": "true" }}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="gotifyPriority" className="text-sm font-medium">
+              Priority (0-10)
+            </Label>
+            <Input
+              id="gotifyPriority"
+              name="gotifyPriority"
+              type="number"
+              min="0"
+              max="10"
+              defaultValue={initialSettings.notifications?.gotify?.priority}
+              autoComplete="off"
+              {...{ "data-lpignore": "true" }}
+            />
+          </div>
+        </div>
+
+        <TestNotificationButton
+          plateNumber="TEST1234"
+          channel="gotify"
+          label="Send Test Notification"
+        />
+      </div>
+    </div>
+  );
+
+  const renderNtfySection = () => (
+    <div key="ntfy-section" className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-semibold text-foreground mb-2">
+          ntfy Configuration
+        </h2>
+        <p className="text-muted-foreground">
+          Configure ntfy push notifications for plate detection events.
+        </p>
+      </div>
+      <div className="space-y-6">
+        <div className="max-w-4xl px-4 border rounded-lg">
+          <div className="flex items-center justify-between py-4">
+            <div className="space-y-1">
+              <Label htmlFor="ntfyEnabled" className="text-sm font-medium">
+                Enable ntfy
+              </Label>
+              <p className="text-sm text-muted-foreground">
+                Receive notifications when plates are detected
+              </p>
+            </div>
+            <Switch
+              id="ntfyEnabled"
+              name="ntfyEnabled"
+              defaultChecked={initialSettings.notifications?.ntfy?.enabled}
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-4xl ml-2">
+          <div className="space-y-2">
+            <Label htmlFor="ntfyServerUrl" className="text-sm font-medium">
+              Server URL
+            </Label>
+            <Input
+              id="ntfyServerUrl"
+              name="ntfyServerUrl"
+              defaultValue={initialSettings.notifications?.ntfy?.server_url}
+              placeholder="https://ntfy.sh"
+              autoComplete="off"
+              {...{ "data-lpignore": "true" }}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ntfyTopic" className="text-sm font-medium">
+              Topic
+            </Label>
+            <Input
+              id="ntfyTopic"
+              name="ntfyTopic"
+              defaultValue={initialSettings.notifications?.ntfy?.topic}
+              placeholder="alpr-alerts"
+              autoComplete="off"
+              {...{ "data-lpignore": "true" }}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="ntfyAuthToken" className="text-sm font-medium">
+              Auth Token (optional)
+            </Label>
+            <Input
+              id="ntfyAuthToken"
+              name="ntfyAuthToken"
+              type="token"
+              defaultValue={initialSettings.notifications?.ntfy?.auth_token}
+              placeholder="Only needed for a protected topic"
+              autoComplete="off"
+              {...{ "data-lpignore": "true" }}
+            />
+          </div>
+        </div>
+
+        <TestNotificationButton
+          plateNumber="TEST1234"
+          channel="ntfy"
+          label="Send Test Notification"
+        />
+      </div>
+    </div>
+  );
+
+  const renderBackupsSection = () => (
+    <div key="backups-section" className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-semibold text-foreground mb-2">
+          Backups
+        </h2>
+        <p className="text-muted-foreground">
+          Export a full backup (database + plate images) as a downloadable
+          archive.
+        </p>
+      </div>
+      <BackupButton />
     </div>
   );
 
@@ -709,6 +915,12 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
         return renderDatabaseSection();
       case "push":
         return renderPushSection();
+      case "gotify":
+        return renderGotifySection();
+      case "ntfy":
+        return renderNtfySection();
+      case "backups":
+        return renderBackupsSection();
       case "homeassistant":
         return renderHomeAssistantSection();
       case "security":

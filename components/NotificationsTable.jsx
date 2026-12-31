@@ -114,6 +114,7 @@ export function NotificationsTable({ initialData }) {
       });
       const formData = new FormData();
       formData.append("plateNumber", plateNumber);
+      formData.append("channel", "pushover");
       formData.append("message", "This is a test notification");
 
       const response = await fetch("/api/notifications/test", {
