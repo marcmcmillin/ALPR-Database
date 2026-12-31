@@ -156,7 +156,15 @@ ALTER TABLE tags ALTER COLUMN id SET DEFAULT nextval('tags_id_seq');
 DO $$
 BEGIN
     IF NOT EXISTS (
-        SELECT 1 FROM pg_constraint WHERE conname = 'plate_tags_unique'
+        SELECT 1
+        FROM information_schema.table_constraints tc
+        WHERE tc.table_name = 'plate_tags'
+          AND tc.constraint_type IN ('UNIQUE', 'PRIMARY KEY')
+          AND (
+            SELECT array_agg(kcu.column_name::text ORDER BY kcu.column_name::text)
+            FROM information_schema.key_column_usage kcu
+            WHERE kcu.constraint_name = tc.constraint_name
+          ) = ARRAY['plate_number', 'tag_id']::text[]
     ) THEN
         ALTER TABLE plate_tags ADD CONSTRAINT plate_tags_unique UNIQUE (plate_number, tag_id);
     END IF;
