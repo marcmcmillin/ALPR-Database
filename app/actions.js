@@ -818,6 +818,14 @@ export async function updateSettings(formData) {
       };
     }
 
+    if (updateIfExists("alertTagName")) {
+      newConfig.notifications = {
+        ...currentConfig.notifications,
+        alertTagName:
+          formData.get("alertTagName") || currentConfig.notifications.alertTagName,
+      };
+    }
+
     if (updateIfExists("mqttBroker") || updateIfExists("mqttTopic")) {
       newConfig.mqtt = {
         ...currentConfig.mqtt,
