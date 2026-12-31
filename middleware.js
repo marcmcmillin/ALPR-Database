@@ -32,6 +32,21 @@ export async function middleware(request) {
   const url = new URL(request.url);
   const queryApiKey = url.searchParams.get("api_key");
 
+  // Signed, time-limited image links (used by Gotify/ntfy push notification
+  // photos) carry their own token/exp and are verified by the route itself
+  // (app/images/[...path]/route.js), which 403s on an invalid/expired/
+  // tampered token. Mirror that route's own `if (token || exp)` condition
+  // exactly here so a tokened request bypasses the session/whitelist check
+  // below -- an untokened /images/* request still requires a session or
+  // whitelisted IP exactly as before.
+  if (request.nextUrl.pathname.startsWith("/images/")) {
+    const token = url.searchParams.get("token");
+    const exp = url.searchParams.get("exp");
+    if (token || exp) {
+      return NextResponse.next();
+    }
+  }
+
   if (queryApiKey) {
     try {
       const response = await fetch(new URL("/api/verify-key", request.url), {
