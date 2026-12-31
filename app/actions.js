@@ -873,6 +873,47 @@ export async function updateSettings(formData) {
       };
     }
 
+    if (updateIfExists("gotifyEnabled")) {
+      newConfig.notifications = {
+        ...currentConfig.notifications,
+        gotify: {
+          ...currentConfig.notifications?.gotify,
+          enabled: formData.get("gotifyEnabled") === "true",
+          server_url:
+            formData.get("gotifyServerUrl") ??
+            currentConfig.notifications?.gotify?.server_url,
+          app_token:
+            formData.get("gotifyAppToken") === "••••••••"
+              ? currentConfig.notifications?.gotify?.app_token
+              : formData.get("gotifyAppToken") ??
+                currentConfig.notifications?.gotify?.app_token,
+          priority: formData.get("gotifyPriority")
+            ? parseInt(formData.get("gotifyPriority"))
+            : currentConfig.notifications?.gotify?.priority,
+        },
+      };
+    }
+
+    if (updateIfExists("ntfyEnabled")) {
+      newConfig.notifications = {
+        ...currentConfig.notifications,
+        ntfy: {
+          ...currentConfig.notifications?.ntfy,
+          enabled: formData.get("ntfyEnabled") === "true",
+          server_url:
+            formData.get("ntfyServerUrl") ??
+            currentConfig.notifications?.ntfy?.server_url,
+          topic:
+            formData.get("ntfyTopic") ?? currentConfig.notifications?.ntfy?.topic,
+          auth_token:
+            formData.get("ntfyAuthToken") === "••••••••"
+              ? currentConfig.notifications?.ntfy?.auth_token
+              : formData.get("ntfyAuthToken") ??
+                currentConfig.notifications?.ntfy?.auth_token,
+        },
+      };
+    }
+
     if (updateIfExists("haEnabled") || updateIfExists("haWhitelist")) {
       newConfig.homeassistant = {
         ...currentConfig.homeassistant,
