@@ -790,7 +790,10 @@ export async function logoutAction() {
 
 export async function getSettings() {
   const config = await getConfig();
-  return config;
+  // security.imageLinkSecret is an internal HMAC signing secret with no
+  // corresponding UI field -- it must never reach the client-rendered Settings page.
+  const { security, ...clientSafeConfig } = config;
+  return clientSafeConfig;
 }
 
 export async function updateSettings(formData) {
