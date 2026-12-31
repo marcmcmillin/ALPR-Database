@@ -58,6 +58,7 @@ import {
 import ToggleSwitch from "@/components/ui/toggle-switch";
 import { SecuritySettings } from "./SecuritySettings";
 import BackupButton from "@/components/BackupButton";
+import { TestNotificationButton } from "@/components/TestNotificationButton";
 
 const navigationSections = [
   {
@@ -514,6 +515,12 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
             />
           </div>
         </div>
+
+        <TestNotificationButton
+          plateNumber="TEST1234"
+          channel="pushover"
+          label="Send Test Notification"
+        />
       </div>
     </div>
   );
@@ -591,6 +598,12 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
             />
           </div>
         </div>
+
+        <TestNotificationButton
+          plateNumber="TEST1234"
+          channel="gotify"
+          label="Send Test Notification"
+        />
       </div>
     </div>
   );
@@ -666,6 +679,12 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
             />
           </div>
         </div>
+
+        <TestNotificationButton
+          plateNumber="TEST1234"
+          channel="ntfy"
+          label="Send Test Notification"
+        />
       </div>
     </div>
   );
