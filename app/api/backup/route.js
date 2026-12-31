@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { verifySession } from "@/lib/auth";
 import { createBackup } from "@/lib/backupService";
-import fs from "fs/promises";
+import fs from "fs";
+import fsPromises from "fs/promises";
+import { Readable } from "stream";
 import { cookies } from "next/headers";
 
 export async function POST() {
@@ -26,13 +28,14 @@ export async function POST() {
     }
 
     const { filename, path: archivePath } = await createBackup();
-    const data = await fs.readFile(archivePath);
+    const stat = await fsPromises.stat(archivePath);
 
-    return new NextResponse(data, {
+    return new NextResponse(Readable.toWeb(fs.createReadStream(archivePath)), {
       status: 200,
       headers: {
         "Content-Type": "application/gzip",
         "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Length": String(stat.size),
       },
     });
   } catch (error) {
