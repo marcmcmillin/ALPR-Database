@@ -3,7 +3,11 @@ import {
   checkPlateForNotification,
   checkPlateForMqttNotification,
 } from "@/lib/db";
-import { sendPushoverNotification } from "@/lib/notifications";
+import {
+  sendPushoverNotification,
+  sendGotifyNotification,
+  sendNtfyNotification,
+} from "@/lib/notifications";
 import { sendMqttNotificationByPlate } from "@/lib/mqtt-client";
 import { getAuthConfig } from "@/lib/auth";
 import { getConfig } from "@/lib/settings";
@@ -257,11 +261,17 @@ export async function POST(req) {
         plateData.plate_number
       );
       if (shouldNotify) {
-        await sendPushoverNotification(
-          plateData.plate_number,
-          null,
-          data.Image
-        );
+        const notificationConfig = await getConfig();
+        const notificationSenders = [
+          notificationConfig.notifications?.pushover?.enabled &&
+            sendPushoverNotification(plateData.plate_number, null, data.Image),
+          notificationConfig.notifications?.gotify?.enabled &&
+            sendGotifyNotification(plateData.plate_number, null, data.Image),
+          notificationConfig.notifications?.ntfy?.enabled &&
+            sendNtfyNotification(plateData.plate_number, null, data.Image),
+        ].filter(Boolean);
+
+        await Promise.allSettled(notificationSenders);
       }
 
       // Check MQTT notifications
