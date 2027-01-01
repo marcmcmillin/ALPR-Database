@@ -113,6 +113,10 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
         newFormData.append("ignoreNonPlate", formData.get("ignoreNonPlate"));
         newFormData.append("timeFormat", Number(formData.get("timeFormat")));
         newFormData.append("alertTagName", formData.get("alertTagName"));
+        newFormData.append(
+          "externalBaseUrl",
+          formData.get("externalBaseUrl")
+        );
         break;
       case "mqtt":
         newFormData.append("mqttBroker", formData.get("mqttBroker"));
@@ -346,6 +350,30 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
             Plates tagged with this name also trigger notifications on all
             enabled channels below (Pushover, Gotify, ntfy), in addition to
             the per-plate Notifications list.
+          </p>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="externalBaseUrl" className="text-sm font-medium">
+            External Base URL
+          </Label>
+          <Input
+            id="externalBaseUrl"
+            name="externalBaseUrl"
+            defaultValue={initialSettings.general.externalBaseUrl}
+            placeholder="https://alpr.mmchomelab.com"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck="false"
+          />
+          <p className="text-sm text-muted-foreground">
+            Used to build the photo links sent with Gotify and ntfy
+            notifications. The address a notification's photo link opens with
+            is not necessarily the address this app received the plate read
+            on (e.g. a camera system reaching this app through a local
+            address that a phone can't use) -- set this to an address that
+            actually works for whoever opens the notification. Leave blank to
+            fall back to the address of the incoming request.
           </p>
         </div>
       </div>

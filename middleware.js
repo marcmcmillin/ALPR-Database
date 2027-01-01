@@ -5,9 +5,22 @@ export const config = {
   runtime: "nodejs",
 };
 
+const REDACTED_QUERY_PARAMS = ["token", "exp", "api_key"];
+
+function redactedSearchString(searchParams) {
+  const redacted = new URLSearchParams(searchParams);
+  for (const param of REDACTED_QUERY_PARAMS) {
+    if (redacted.has(param)) redacted.set(param, "[redacted]");
+  }
+  const result = redacted.toString();
+  return result ? `?${result}` : "";
+}
+
 export async function middleware(request) {
   console.log(
-    `${request.method} ${request.nextUrl.pathname}${request.nextUrl.search}`
+    `${request.method} ${request.nextUrl.pathname}${redactedSearchString(
+      request.nextUrl.searchParams
+    )}`
   );
 
   const publicPaths = [

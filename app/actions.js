@@ -796,6 +796,32 @@ export async function getSettings() {
   return clientSafeConfig;
 }
 
+function normalizeExternalBaseUrl(rawValue) {
+  const trimmed = (rawValue ?? "").trim();
+  if (trimmed === "") return "";
+
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error("External Base URL must be a valid URL");
+  }
+
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("External Base URL must use http:// or https://");
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error("External Base URL must not include a username or password");
+  }
+  if (parsed.search || parsed.hash) {
+    throw new Error("External Base URL must not include a query string or fragment");
+  }
+
+  // Only the origin is ever used (a signed path is appended to it) -- drop
+  // any path/trailing slash so a pasted link can't change where that lands.
+  return parsed.origin;
+}
+
 export async function updateSettings(formData) {
   try {
     const currentConfig = await getConfig();
@@ -818,6 +844,9 @@ export async function updateSettings(formData) {
         timeFormat: formData.get("timeFormat")
           ? parseInt(formData.get("timeFormat"))
           : currentConfig.general.timeFormat,
+        externalBaseUrl: updateIfExists("externalBaseUrl")
+          ? normalizeExternalBaseUrl(formData.get("externalBaseUrl"))
+          : currentConfig.general.externalBaseUrl,
       };
     }
 
