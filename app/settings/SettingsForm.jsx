@@ -368,10 +368,10 @@ export default function SettingsForm({ initialSettings, initialApiKey }) {
           />
           <p className="text-sm text-muted-foreground">
             Used to build the photo links sent with Gotify and ntfy
-            notifications. The address a notification's photo link opens with
-            is not necessarily the address this app received the plate read
-            on (e.g. a camera system reaching this app through a local
-            address that a phone can't use) -- set this to an address that
+            notifications. The address a notification&apos;s photo link opens
+            with is not necessarily the address this app received the plate
+            read on (e.g. a camera system reaching this app through a local
+            address that a phone cannot use) -- set this to an address that
             actually works for whoever opens the notification. Leave blank to
             fall back to the address of the incoming request.
           </p>
