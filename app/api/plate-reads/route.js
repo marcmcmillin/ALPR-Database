@@ -257,7 +257,14 @@ export async function POST(req) {
     const ignoredPlates = [];
 
     const notificationConfig = await getConfig();
-    const requestOrigin = new URL(req.url).origin;
+    // The request's own Host header isn't reliable here -- whatever sent this
+    // webhook (e.g. Blue Iris) may reach this app through an address (a local
+    // port-forward, "localhost", a different NIC) that nothing else, like a
+    // phone opening a notification link, can use. Prefer an explicitly
+    // configured external address; only fall back to the request's origin
+    // when the admin hasn't set one.
+    const requestOrigin =
+      notificationConfig.general.externalBaseUrl || new URL(req.url).origin;
 
     for (const plateData of plates) {
       const isIgnored = await isPlateIgnored(plateData.plate_number);

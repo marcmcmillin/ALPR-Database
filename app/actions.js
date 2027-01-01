@@ -818,6 +818,8 @@ export async function updateSettings(formData) {
         timeFormat: formData.get("timeFormat")
           ? parseInt(formData.get("timeFormat"))
           : currentConfig.general.timeFormat,
+        externalBaseUrl:
+          formData.get("externalBaseUrl") ?? currentConfig.general.externalBaseUrl,
       };
     }
 
